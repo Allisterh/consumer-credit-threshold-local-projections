@@ -334,3 +334,17 @@ amendments:
     reason: >
       Fixing the details before running removes the choice of a convenient version. With about 30 tests
       at 5% or 10%, some will reject by chance, so single rejections are read against the whole table.
+  - date: 2026-12-28
+    added_before_running: false    # recorded after the sizes were seen
+    change: report effect sizes for the H2b delinquency equation, same year and next year (post-hoc)
+    detail: >
+      Not pre-registered and cannot change the H2b verdict. Two equations already reported, the same-year
+      (main) and next-year (post-hoc check 4) interactions, plus one new regression, the next-year
+      equation without credit growth from 2007-2012. Each is read as credit's effect at four debt-to-income levels: 0.70, 0.92 (the sample
+      mean), 1.15 (the estimated threshold) and 1.40. Shown per 10% credit growth, with standard errors
+      clustered by state that include the covariance of the two credit coefficients. "Same year" is one
+      window, fourth quarter to fourth quarter, for both credit growth and the change in delinquency;
+      "next year" is the change in delinquency over the following window.
+    reason: >
+      The table of checks reports only how the link changes with debt, which does not say whether
+      delinquency rises after credit grows. The same-year window cannot order the two within the year.

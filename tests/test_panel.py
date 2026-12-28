@@ -125,3 +125,22 @@ def test_quarterly_fred_series_contribute_their_fourth_quarter(tmp_path):
     pd.DataFrame({"date": dates, "value": range(8)}).to_csv(tmp_path / "x.csv", index=False)
     s = read_fred_annual(tmp_path / "x.csv")
     assert s.to_dict() == {2020: 3, 2021: 7}
+
+
+def test_effect_sizes_recover_same_and_next_year_effects():
+    """Planted: credit adds 0.02 * burden this year and 0.10 * (burden - 0.5) the year after, per 1% growth."""
+    from src.models import h2b
+
+    rng = np.random.default_rng(3)
+    S, T = 50, range(1990, 2030)
+    idx = pd.MultiIndex.from_product([[f"S{i:02d}" for i in range(S)], T], names=["state", "year"])
+    n = len(idx)
+    d = pd.DataFrame({"credit_growth": rng.normal(3, 5, n), "burden_L1": rng.uniform(0.6, 1.6, n),
+                      "income_growth": rng.normal(size=n)}, index=idx)
+    before = (0.10 * (d["burden_L1"] - 0.5) * d["credit_growth"]).groupby(level="state").shift(1)
+    d["d_dq"] = 0.02 * d["burden_L1"] * d["credit_growth"] + before.fillna(0) + rng.normal(scale=0.3, size=n)
+    d["d_dq_L1"] = d.groupby(level="state")["d_dq"].shift(1)
+    es = h2b.effect_sizes(d)
+    for level in h2b.EFFECT_LEVELS:
+        assert es.loc[("same year", level), "effect"] == pytest.approx(0.2 * level, abs=0.12)
+        assert es.loc[("next year", level), "effect"] == pytest.approx(1.0 * (level - 0.5), abs=0.12)

@@ -108,6 +108,27 @@ def posthoc(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("check")
 
 
+EFFECT_LEVELS = (0.70, 0.92, 1.15, 1.40)      # 0.92 is the sample mean, 1.15 the estimated threshold
+
+
+def effect_sizes(df: pd.DataFrame, per: float = 10.0) -> pd.DataFrame:
+    """Post-hoc (amendment 2026-12-28): percentage-point change in delinquency per 10% credit growth, by
+    debt-to-income, over the same Q4-to-Q4 window as the credit growth and over the one after it."""
+    y, controls = EQUATIONS["delinquency"]
+    df = df.copy()
+    df["d_dq_next"] = df.groupby(level="state")["d_dq"].shift(-1)
+    years = df.index.get_level_values("year")
+    calm = df[(years < 2007) | (years > 2012)]
+    rows = []
+    for name, d, yy in [("same year", df, y), ("next year", df, "d_dq_next"), ("next year, without 2007-2012", calm, "d_dq_next")]:
+        r = pm.interaction(d, yy, "credit_growth", "burden_L1", controls)
+        for level in EFFECT_LEVELS:
+            e = pm.effect_at(r, "credit_growth", level)
+            rows.append({"window": name, "debt_to_income": level, "effect": per * e["effect"], "se": per * e["se"],
+                         "p": e["p"], "n": r["n"]})
+    return pd.DataFrame(rows).set_index(["window", "debt_to_income"])
+
+
 def verdict(r: dict, outcome: str) -> str:
     sign = EXPECTED[outcome]
     i, t = r["interaction"], r["threshold"]
@@ -160,6 +181,10 @@ def main() -> int:
         print("\n  " + POSTHOC_NOTE)
         print("  Delinquency: credit x burden interaction under each check")
         print(ph.round(4).to_string())
+        es = effect_sizes(df)
+        es.to_csv(PATHS["tables"] / "h2b_posthoc_effect_sizes.csv")
+        print("\n  Post-hoc effect sizes (amendment 2026-12-28): change in delinquency (points) per 10% credit growth")
+        print(es.round(3).to_string())
         if "house_price_growth" not in df:
             print("  (House-price checks skipped: run `python -m src.fetch --source states --only house_prices` "
                   "and `python -m src.clean.states` first.)")

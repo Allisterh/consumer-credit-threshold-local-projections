@@ -78,6 +78,17 @@ Checks run after the main result was seen, so labelled post-hoc. The delinquency
 | Controlling for state house price growth | 0.080 | < 0.001 |
 | … and letting credit's effect vary with house prices | 0.082 | < 0.001 |
 
+Rise in delinquency that goes with 10% credit growth, in percentage points (post-hoc; p-values in brackets):
+
+| Debt-to-income | Same 12 months | Next 12 months | Next 12 months, without 2007–2012 |
+| --- | --- | --- | --- |
+| 0.70 | 0.15 (0.16) | 0.22 (0.17) | 0.25 (0.06) |
+| 0.92 (average) | 0.36 (0.001) | 0.70 (< 0.001) | 0.48 (< 0.001) |
+| 1.15 (threshold) | 0.57 (< 0.001) | 1.19 (< 0.001) | 0.72 (< 0.001) |
+| 1.40 | 0.79 (< 0.001) | 1.73 (< 0.001) | 0.98 (< 0.001) |
+
+"Same 12 months" runs from one fourth quarter to the next for both credit and delinquency, so it cannot show which came first. "Next 12 months" is the change in delinquency over the year after that.
+
 These are associations: credit growth is not instrumented. The threshold mixes two "per capita" bases (NY Fed balances per consumer with a credit file, BEA income per resident), so 1.15 ranks states rather than measuring a literal debt-to-income ratio. Nationally, the same interaction with the debt-service ratio does not survive detrending ([`docs/DATA_NOTES.md`](docs/DATA_NOTES.md)).
 
 Tables: `outputs/tables/h2_*.csv`, `outputs/tables/h2b_*.csv`.

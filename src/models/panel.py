@@ -73,6 +73,14 @@ def interaction(panel: pd.DataFrame, y: str, g: str, q: str, controls: list[str]
     return out
 
 
+def effect_at(r: dict, g: str, burden: float) -> dict:
+    """Effect of g at a given burden, from interaction(): b1 + b2 * (burden - mean), with its clustered error."""
+    d = burden - r["burden_mean"]
+    b = r[f"coef_{g}"] + d * r["coef_g_x_q"]
+    se = float(np.sqrt(r[f"se_{g}"] ** 2 + d ** 2 * r["se_g_x_q"] ** 2 + 2 * d * r["cov_g_g_x_q"]))
+    return {"effect": b, "se": se, "p": float(2 * (1 - stats.t.cdf(abs(b / se), r["states"] - 1)))}
+
+
 def _fit_split(Y: np.ndarray, W: np.ndarray, glow_dm: np.ndarray, g_dm: np.ndarray) -> tuple[float, np.ndarray]:
     X = np.column_stack([glow_dm, g_dm - glow_dm, W])
     b = np.linalg.lstsq(X, Y, rcond=None)[0]

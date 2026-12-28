@@ -29,9 +29,8 @@ def credit_effect_by_burden(states: pd.DataFrame, out: Path) -> pd.DataFrame:
 
     lo, hi = burden.quantile([0.01, 0.99])
     x = np.linspace(lo, hi, 120)
-    d = x - i["burden_mean"]
-    line = i["coef_credit_growth"] + i["coef_g_x_q"] * d
-    se = np.sqrt(i["se_credit_growth"] ** 2 + d ** 2 * i["se_g_x_q"] ** 2 + 2 * d * i["cov_g_g_x_q"])
+    points = pd.DataFrame([pm.effect_at(i, "credit_growth", b) for b in x])
+    line, se = points["effect"].values, points["se"].values
     crit = stats.t.ppf(0.975, i["states"] - 1)
     table = pd.DataFrame({"effect": line, "lo95": line - crit * se, "hi95": line + crit * se}, index=x) * PER
     cut = t["threshold"]
