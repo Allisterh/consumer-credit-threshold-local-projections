@@ -303,3 +303,34 @@ amendments:
       Lowest-income areas have much higher card delinquency than highest-income areas, so equal
       proportional swings produce larger swings in points. The test in points cannot tell "more
       sensitive" from "same sensitivity on a higher base"; the test in logs can.
+  - date: 2026-12-28
+    added_before_running: true     # except the H1 projections with 2 and 6 lags and without the pandemic, seen in step 13
+    change: fix how the remaining robustness checks are run (step 20)
+    detail: >
+      The frozen list names the checks but not their details. One variation at a time, everything else as
+      in the main specification; none can change a verdict.
+      H1 (local projections and VAR): (1) without the pandemic quarters: projections drop them from the
+      data; the VAR, which needs unbroken quarters, gives each of the five its own indicator; (2) sample
+      ending 2019Q4; (3) credit ordered before spending; (4) CDSP for TDSP; (5) durables for total
+      spending, 2007Q1 on; (6) total for revolving credit (the list has this the wrong way round: the
+      main specification already uses revolving); (7) 2 and 6 lags; (8) split at 2015: each half has fewer
+      quarters than the projections have coefficients, so the split enters as a state (shocks from 2015Q1
+      on versus before) in the projections only, reporting the difference at quarters 1-4 and 20.
+      Horizons with fewer than 10 residual degrees of freedom are reported as not estimable. A check agrees
+      with the main result if no estimable horizon from quarter 1 on has a 95% band excluding zero in
+      either model (for the split: no difference significant at 5% at the horizons listed).
+      H2 (threshold in the level of the burden, both equations): (1) without the pandemic quarters;
+      (2) ending 2019Q4; (3) CDSP; (4) total credit; (5) durables, spending equation only; (6) flow into
+      30+ days late instead of 90+, delinquency equation only, all loans except student loans rebuilt with
+      the same balance weights; (7) 2 and 6 lags of the outcome instead of 1; (8) thresholds re-estimated
+      before 2015Q1 and from 2015Q1 on; (9) the credit coefficient's difference across a split at the
+      sample median burden instead of an estimated threshold (5% level). A check agrees with the main
+      result if the bootstrap p > 0.10; if not, the sign of the regime difference is reported against H2's
+      expected sign.
+      The 30+ check is not run for H3, because no 30+ series exists by age or income. The debt recursion
+      cross-check is not run: it takes the estimated threshold as its input, and H2 found none.
+      All checks, with those already run for H2b, H3 and H3b, go into one table, each marked as
+      pre-registered, amendment or post-hoc.
+    reason: >
+      Fixing the details before running removes the choice of a convenient version. With about 30 tests
+      at 5% or 10%, some will reject by chance, so single rejections are read against the whole table.
