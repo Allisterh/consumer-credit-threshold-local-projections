@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.figures import charts, style
+from src.figures import charts, results, style
 
 style.apply_style()
 
@@ -70,3 +70,25 @@ def test_shade_pandemic_marks_one_band_for_one_run():
     handle = style.shade_pandemic(ax, panel)
     assert handle is not None and len(ax.patches) == 1
     style.plt.close(fig)
+
+
+def test_income_gap_table_is_the_difference_and_the_ratio(tmp_path):
+    t = results.income_gap(synthetic_panel(), tmp_path)
+    assert (tmp_path / "fig9_income_gap.png").stat().st_size > 5_000
+    assert np.allclose(t["gap_points"], t["inc_q1"] - t["inc_q4"], atol=0.002)
+    assert np.allclose(t["ratio"], t["inc_q1"] / t["inc_q4"], atol=0.002)
+
+
+def test_credit_effect_chart_recovers_a_planted_slope(tmp_path):
+    """Delinquency rises by (0.03 + 0.1 * (burden - 1)) per 1% credit growth; the chart shows it per 10%."""
+    rng = np.random.default_rng(0)
+    idx = pd.MultiIndex.from_product([[f"S{i:02d}" for i in range(50)], range(2004, 2024)], names=["state", "year"])
+    n = len(idx)
+    d = pd.DataFrame({"credit_growth": rng.normal(3, 5, n), "burden_L1": rng.uniform(0.6, 1.6, n),
+                      "income_growth": rng.normal(size=n), "d_dq_L1": rng.normal(size=n)}, index=idx)
+    d["d_dq"] = d["credit_growth"] * (0.03 + 0.1 * (d["burden_L1"] - 1)) + rng.normal(scale=0.3, size=n)
+    t = results.credit_effect_by_burden(d, tmp_path)
+    assert (tmp_path / "fig8_credit_effect_by_debt.png").stat().st_size > 5_000
+    x = t.index.values
+    assert np.allclose(t["effect"], 0.3 + 1.0 * (x - 1), atol=0.12)
+    assert (t["lo95"] < t["effect"]).all() and (t["effect"] < t["hi95"]).all()

@@ -69,6 +69,7 @@ def interaction(panel: pd.DataFrame, y: str, g: str, q: str, controls: list[str]
            "burden_mean": float(d[q].mean())}
     for name, bi, si, pi in zip(regs, b, se, p):
         out[f"coef_{name}"], out[f"se_{name}"], out[f"p_{name}"] = float(bi), float(si), float(pi)
+    out["cov_g_g_x_q"] = float(cov[0, 1])      # for the band around credit's effect at a given burden
     return out
 
 
@@ -123,7 +124,8 @@ def threshold(panel: pd.DataFrame, y: str, g: str, q: str, controls: list[str], 
     c = np.zeros(X1.shape[1]); c[1], c[0] = 1.0, -1.0
     diff, se = float(c @ b), float(np.sqrt(c @ cov @ c))
     low = d[q].values <= gammas[i]
-    return {"n": n, "threshold": float(gammas[i]), "sup_F": float(F), "p_value": exceed / reps,
+    return {"n": n, "threshold": float(gammas[i]), "sup_F": float(F), "p_value": exceed / reps if reps else np.nan,
             "interval": (float(inside.min()), float(inside.max())), "n_low": int(low.sum()), "n_high": int((~low).sum()),
-            "coef_low": float(b[0]), "coef_high": float(b[1]), "difference": diff, "se_difference": se,
+            "coef_low": float(b[0]), "coef_high": float(b[1]),
+            "se_low": float(np.sqrt(cov[0, 0])), "se_high": float(np.sqrt(cov[1, 1])), "difference": diff, "se_difference": se,
             "p_difference": float(2 * (1 - stats.t.cdf(abs(diff / se), len(uniq) - 1)))}

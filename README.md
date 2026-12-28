@@ -1,6 +1,6 @@
 # Credit, Spending, and the Debt-Burden Threshold
 
-> **Status:** in progress. All hypotheses (H1–H3) are tested; the robustness table is done, and the final figures and research note are next.
+> **Status:** in progress. All hypotheses (H1–H3) are tested; the robustness table and final figures are done, and the research note is next.
 
 ## Question
 
@@ -54,7 +54,9 @@ The pre-registered test finds no threshold in the national debt-service ratio, f
 
 ### H2b: across states, the same borrowing is riskier where debt is higher
 
-H2b compares states in the same year, removing the national cycle and the crisis. Across 50 states and D.C. from 2004 to 2025, states where households owe more relative to their income have a larger rise in delinquency following credit growth. The effect grows steadily with debt and sharpens near the top. Above a debt-to-income level of about 1.15, the same credit growth is followed by more than twice the rise in delinquency. Credit's support for spending, on the other hand, does not change with debt. In stretched states, borrowing still lifts spending. Its cost shows up later in missed payments. 
+H2b compares states in the same year, removing the national cycle and the crisis. Across 50 states and D.C. from 2004 to 2025, states where households owe more relative to their income have a larger rise in delinquency when credit grows. The effect grows steadily with debt and sharpens near the top. Above a debt-to-income level of about 1.15, the same credit growth goes with more than twice the rise in delinquency. Credit's support for spending, on the other hand, does not change with debt. In stretched states, borrowing still lifts spending. Its cost shows up later in missed payments. A check run afterwards finds the link is stronger still in the following year. 
+
+![Chart of the change in delinquency that goes with 10% credit growth, by state debt-to-income. It rises steadily with debt, and is 0.32 points below a debt-to-income level of 1.15 and 0.76 points above it.](outputs/figures/fig8_credit_effect_by_debt.png)
 
 | State panel, state and year fixed effects, errors clustered by state | Estimate | p |
 | --- | --- | --- |
@@ -95,6 +97,8 @@ The rule did not require a lead to be positive, which it should have. The verdic
 ### H3b: the income gap widens in points, not in percent
 
 H3b looks at the size of changes in delinquency instead of timing. When card delinquency in middle-income zip codes rises by one percentage point, it rises by about 1.28 points in the lowest-income quarter of zip codes and 0.66 in the highest. The gap widens when delinquency rises everywhere, and the average understates the rise in low-income areas. A check run afterwards shows that this reflects a higher starting point: average delinquency is 7.9% in the lowest-income areas and 3.4% in the highest. Percentage-wise, the difference between them is not significant. Low-income areas carry more delinquency at all times, but there is no evidence that they are more sensitive in proportion. 
+
+![Two charts of credit card delinquency by zip-code income, 2016 to 2026. The gap between the lowest- and highest-income areas ranges from 2.8 to 6.3 points, while the lowest-income rate stays between about 2.1 and 2.8 times the highest-income rate.](outputs/figures/fig9_income_gap.png)
 
 | Response to the same movement in the reference groups | Lower-income or younger | Higher-income or older | Difference | p |
 | --- | --- | --- | --- | --- |
@@ -210,7 +214,8 @@ python -m src.clean.states
 python -m src.models.h2b                # national interaction, state panel, post-hoc checks
 make h3                                 # lead tests and parallel analysis by group
 python -m src.models.h3 --h3b           # size test by income and age, with the post-hoc percent check
-make robustness                         # remaining checks and the combined table (run last)
+make robustness                         # remaining checks and the combined table (after the models above)
+make figures                            # descriptive charts and the two result charts
 ```
 
 Run `make help` to list every target. Downloads are tied to the date in `data/raw/MANIFEST.json`; FRED and the NY Fed revise past data, so a later download can move the numbers slightly.
