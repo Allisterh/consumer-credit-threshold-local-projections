@@ -20,8 +20,9 @@ from src.config import PATHS, spec
 from src.models import iv, lp, var
 
 
-def build_system(panel: pd.DataFrame, burden: bool = True, saving: bool = False) -> pd.DataFrame:
-    """The system variables, in the spec's order, in model form (burden=False drops the debt-service ratio)."""
+def build_system(panel: pd.DataFrame, burden: bool = True, saving: bool = False, credit_first: bool = False) -> pd.DataFrame:
+    """The system variables, in the spec's order, in model form (burden=False drops the debt-service ratio;
+    credit_first=True is the reversed-ordering check, with credit before spending)."""
     v = spec()["variables"]
     dlog = lambda s: 100 * np.log(s).diff()
     system = pd.DataFrame({
@@ -36,20 +37,22 @@ def build_system(panel: pd.DataFrame, burden: bool = True, saving: bool = False)
     system = system if burden else system.drop(columns="burden")
     if saving:  # amendment 2026-11-22: saving rate ordered after income, before prices and spending
         system.insert(list(system.columns).index("income_growth") + 1, "saving_rate", panel["PSAVERT"])
+    if credit_first:
+        system.insert(list(system.columns).index("spending_growth"), "credit_growth", system.pop("credit_growth"))
     return system
 
 
 def run_lp(panel: pd.DataFrame, lags: int | None = None, se: str = "hc1", drop_pandemic: bool = False,
-           burden: bool = True, saving: bool = False) -> pd.DataFrame:
+           burden: bool = True, saving: bool = False, credit_first: bool = False) -> pd.DataFrame:
     cfg = spec()["local_projections"]
-    system = build_system(panel, burden, saving)
+    system = build_system(panel, burden, saving, credit_first)
     outcome = 100 * np.log(panel[spec()["variables"]["spending"]])
     flag = panel["pandemic"]
     if drop_pandemic:
         system = system.where(flag == 0)
         outcome = outcome.where(flag == 0)
         flag = None
-    before = ["unemployment", "income_growth", "inflation", "spending_growth"]
+    before = ["unemployment", "income_growth", "inflation"] + ([] if credit_first else ["spending_growth"])
     return lp.project(
         outcome_log=outcome,
         shock=system["credit_growth"],
@@ -105,14 +108,22 @@ def kill_condition_met(lp_res: pd.DataFrame, var_res: pd.DataFrame) -> dict:
 
 
 def run_var(panel: pd.DataFrame, lags: int | None = None, reps: int | None = None, burden: bool = True,
-            saving: bool = False) -> dict:
-    """Least-squares VAR in the spec's ordering: stability, credit-shock response of spending, variance shares."""
+            saving: bool = False, credit_first: bool = False, pandemic_dummies: bool = False) -> dict:
+    """Least-squares VAR in the spec's ordering: stability, credit-shock response of spending, variance shares.
+
+    pandemic_dummies=True gives every pandemic quarter its own indicator, so those quarters do not
+    inform the estimates (a VAR cannot simply skip quarters)."""
     cfg = spec()["var"]
     p = lags or cfg["lags"]
     reps = reps if reps is not None else spec()["threshold"]["bootstrap_reps"]
     horizons = spec()["local_projections"]["horizons"]
-    system = build_system(panel, burden, saving)
+    system = build_system(panel, burden, saving, credit_first)
     exog = panel[["pandemic"]].astype(float)
+    if pandemic_dummies:
+        exog = pd.DataFrame({f"pandemic_{q}": (panel.index == q).astype(float)
+                             for q in panel.index[panel["pandemic"] == 1]}, index=panel.index)
+    exog = exog.loc[:, exog.any()]
+    exog = exog if exog.shape[1] else None      # a sample that ends before the pandemic has no indicator
     model = var.fit(system, p, exog)
     cols = model["columns"]
     spend, credit = cols.index("spending_growth"), cols.index("credit_growth")

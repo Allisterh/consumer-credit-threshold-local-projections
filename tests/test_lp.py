@@ -145,3 +145,11 @@ def test_joint_test_detects_predictability_and_ignores_noise():
     regs = pd.DataFrame({"a_L1": a.shift(1), "a_L2": a.shift(2)})
     assert h1._joint_test(y_pred, regs)["p"] < 0.01
     assert h1._joint_test(y_noise, regs)["p"] > 0.01
+
+
+def test_horizon_without_degrees_of_freedom_is_blank_not_an_error():
+    out, credit, spend = simulate(n=16)          # 8 coefficients: 12 rows at h=0, 8 at h=4
+    res = run(out, credit, spend)
+    assert (res["n"] <= res["k"]).any()
+    assert res.loc[res["n"] <= res["k"], ["response", "lo90", "hi90"]].isna().all().all()
+    assert np.isfinite(res.loc[1, "response"])

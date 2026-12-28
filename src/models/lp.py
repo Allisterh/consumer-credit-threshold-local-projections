@@ -98,6 +98,11 @@ def project(
         if "flag" in regs and regs["flag"].nunique() < 2:
             regs = regs.drop(columns="flag")
         X = np.column_stack([np.ones(len(regs)), regs.values])
+        if len(y) <= X.shape[1]:        # no residual degrees of freedom: nothing can be estimated
+            blank = [f"{s}{int(round(level * 100))}" for level in bands for s in ("lo", "hi")]
+            rows.append({"h": h, "response": np.nan, "se": np.nan, "n": len(y), "k": X.shape[1],
+                         **dict.fromkeys(blank, np.nan), "p": np.nan})
+            continue
         pos = list(regs.columns).index("shock") + 1
         beta, resid, xtx_inv = ols(y, X)
         cov = hc1_cov(X, resid, xtx_inv) if se == "hc1" else newey_west_cov(X, resid, xtx_inv, h + 1)

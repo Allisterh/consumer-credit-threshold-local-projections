@@ -41,13 +41,14 @@ Native frequency and adjustment come from FRED's own metadata (recorded in the m
 
 ## NY Fed tables
 
-All delinquency flows are the share of balance that was not 90+ days past due last quarter and is
-now, shown as a **four-quarter moving sum**, in percent.
+Delinquency flows (90+ days unless marked 30+) are the share of balance that was not that late last
+quarter and is now, shown as a **four-quarter moving sum**, in percent.
 
 | Table | Columns | Span |
 |---|---|---|
 | Balances by loan type | mortgage, HE revolving, auto, credit card, student, other, total (trillions $) | 2003Q1 on |
 | Flow by loan type | auto, credit card, mortgage, HELOC, student, other, all | 2003Q1 on |
+| Flow into 30+ days late, by loan type | auto, credit card, mortgage, HELOC, student, other, total | 2003Q1 on |
 | Flow by age, all loans | 18-29, 30-39, 40-49, 50-59, 60-69, 70+, all | 2000Q1 on |
 | Flow by age, mortgage / auto / credit card | same age bands | 2000Q1 on |
 | Flow by age, student loans | 18-29, 30-39, 40-49, **50+**, all | 2000Q1 on |
@@ -70,6 +71,8 @@ are checked against what the code expects. A release that changes either fails w
    weighting each type by its balance (average of the previous four quarters, to match the
    four-quarter sum). Rebuilding the published rate with every type included misses it by at most
    about 0.11 points; the tests require this to stay under 0.15.
+   The same rebuild applied to the 30+ day table gives `lt30_all_ex_student`, used only in a
+   robustness check (added 2026-12-28). No 30+ table by age or income is published.
 6. **Sample window.** 2005Q1 (the start of the current debt-service series) through the last quarter
    of spending data.
 7. **No outlier removal, no seasonal adjustment, no log transforms.** Logs and differences are

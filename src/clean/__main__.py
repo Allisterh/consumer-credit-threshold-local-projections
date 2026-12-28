@@ -36,6 +36,8 @@ def build() -> tuple[pd.DataFrame, dict, pd.DataFrame, dict]:
     pieces.append(income)
     ex_student = reconstruct_all(report["balances"], report["flow_loan_type"], drop=("student",))
     pieces.append(ex_student.rename("lt_all_ex_student"))
+    ex_student_30 = reconstruct_all(report["balances"], report["flow30_loan_type"], drop=("student",))
+    pieces.append(ex_student_30.rename("lt30_all_ex_student"))
 
     panel = pieces[0].join(pieces[1:], how="left")
     return panel, report, income, partial

@@ -27,6 +27,12 @@ TABLES = {
         ["auto", "cc", "mortgage", "heloc", "student loan", "other", "all"],
         ["auto", "cc", "mortgage", "heloc", "student", "other", "all"],
     ),
+    # 30+ days late, for the robustness check on the delinquency measure (amendment 2026-12-28).
+    "flow30_loan_type": (
+        ["new delinquent", "by loan type"], [],
+        ["auto", "cc", "mortgage", "heloc", "student loan", "other", "total"],
+        ["auto", "cc", "mortgage", "heloc", "student", "other", "all"],
+    ),
     "age_all": (
         ["transition into serious delinquency", "by age"], [" for "],
         ["18-29", "30-39", "40-49", "50-59", "60-69", "70+", "all"],

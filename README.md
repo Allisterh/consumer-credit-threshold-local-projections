@@ -1,6 +1,6 @@
 # Credit, Spending, and the Debt-Burden Threshold
 
-> **Status:** in progress. All hypotheses (H1–H3) are tested; the robustness table, final figures and research note are next.
+> **Status:** in progress. All hypotheses (H1–H3) are tested; the robustness table is done, and the final figures and research note are next.
 
 ## Question
 
@@ -107,6 +107,91 @@ The reference groups are income quartiles 2 and 3, and ages 30–59. The H3b rul
 
 Tables: `outputs/tables/h3_*.csv`, `outputs/tables/h3b_*.csv`.
 
+### Robustness
+
+All the checks are in the table below, though none can change a verdict. H2b's delinquency result is the most stable, holding in all six state-panel checks, though not in detrended national data. H1's null holds in most checks, but not all. H2's finding of no threshold is less settled than its main test suggests, as half of the delinquency checks do find one. They disagree on where it is and usually on its direction, so they don't point to one burden level. H3's leads don't survive the switch to levels. 
+
+The checks that disagree most:
+
+- **H1, before and after 2015.** Credit shocks before 2015 are followed by higher spending one quarter later (0.62, p = 0.002), and shocks from 2015 on are not (−0.01). The gap is significant in quarters 1–4. The earlier period is only 34 quarters and includes the financial crisis, and the full model ending in 2019 shows no such response (−0.02 in quarter 1).
+- **H1, total credit.** With total instead of revolving credit, the local projections show a positive response in quarters 4 and 5 (0.53 and 0.49, p = 0.048 and 0.035). The VAR does not.
+- **H2, delinquency.** Eight of 16 checks find a threshold at the 10% level. Six have the opposite sign to H2. The two with the expected sign use loans 30+ days late (threshold 15.04) and six lags of the outcome (12.94). In the 30+ check, every quarter above the threshold falls in 2005–2009, the same run-up and crisis that limits the main test.
+
+With this many tests, a few would disagree by chance alone, and many share the same data, so they are not independent evidence.
+
+<details>
+<summary><b>Full table: all 61 checks</b></summary>
+
+| Hypothesis | Check | When it was set | Result | Versus the main result |
+| --- | --- | --- | --- | --- |
+| H1 | Without the pandemic quarters | Pre-registered | LP Q4: −0.08, VAR Q4: −0.06. Significant quarters: LP none (estimable to Q15); VAR none | Same |
+| H1 | Sample ends in 2019 | Pre-registered | VAR Q4: −0.19. Significant quarters: LP none (estimable to Q3); VAR none | Same |
+| H1 | Credit ordered before spending | Pre-registered | LP Q4: 0.39, VAR Q4: 0.13. Significant quarters: LP none; VAR none | Same |
+| H1 | Consumer debt-service ratio | Pre-registered | LP Q4: 0.57, VAR Q4: 0.01. Significant quarters: LP none; VAR none | Same |
+| H1 | Durables spending | Pre-registered | LP Q4: 0.35, VAR Q4: −0.28. Significant quarters: LP Q17 (+); VAR none | **Differs** |
+| H1 | Total instead of revolving credit | Pre-registered | LP Q4: 0.53, VAR Q4: 0.08. Significant quarters: LP Q4 (+), Q5 (+); VAR none | **Differs** |
+| H1 | 2 lags | Pre-registered | LP Q4: 0.28, VAR Q4: −0.03. Significant quarters: LP none; VAR none | Same |
+| H1 | 6 lags | Pre-registered | LP Q4: 0.24, VAR Q4: 0.05. Significant quarters: LP none (estimable to Q13); VAR none | Same |
+| H1 | Shocks before versus from 2015 | Pre-registered | Smallest p for a difference (Q1–Q4, Q20) is < 0.001, at Q1 (0.62 before, −0.01 after) | **Differs** |
+| H1 | Sample from 1970, no debt-service ratio | Amendment | LP Q4: 0.00, VAR Q4: 0.06. Significant quarters: LP none; VAR none | Same |
+| H1 | Savings rate added | Amendment | LP Q4: 0.33, VAR Q4: 0.04. Significant quarters: LP none; VAR none | Same |
+| H1 | Low versus high savings rate (exploratory) | Amendment | Largest gap in Q1–Q4 is at Q2: 0.54 (p = 0.036, 0.14 after correcting for four horizons) | Same |
+| H1 | Lending standards as an instrument | Pre-registered | Largest first-stage F is 0.92, against a usual minimum of 10 | **Not informative** |
+| H1 | Placebo: earlier data predict the shock | Amendment | Joint p = 0.89 | Passes |
+| H2, delinquency | Detrended burden | Pre-registered | Threshold −0.50, bootstrap p = 0.038; difference in credit's effect −0.084 (p = 0.013) | **Differs: opposite sign** |
+| H2, delinquency | Without 2007Q4–2012Q4 | Pre-registered | Difference in credit's effect 0.027 (p = 0.54) | Same |
+| H2, delinquency | 10% trimming | Pre-registered | Threshold 15.25, bootstrap p = 0.009; difference in credit's effect −0.047 (p = 0.098) | **Differs: opposite sign** |
+| H2, delinquency | 20% trimming | Pre-registered | Threshold 14.90, bootstrap p = 0.66; difference in credit's effect −0.012 (p = 0.69) | Same |
+| H2, delinquency | Detrended burden, burn-in 8 | Amendment | Threshold −0.50, bootstrap p = 0.18; difference in credit's effect −0.073 (p = 0.035) | Same |
+| H2, delinquency | Detrended burden, burn-in 16 | Amendment | Threshold −0.38, bootstrap p = 0.002; difference in credit's effect −0.091 (p = 0.008) | **Differs: opposite sign** |
+| H2, delinquency | Without the pandemic quarters | Pre-registered | Threshold 15.14, bootstrap p = 0.49; difference in credit's effect 0.036 (p = 0.53) | Same |
+| H2, delinquency | Sample ends in 2019 | Pre-registered | Threshold 15.25, bootstrap p = 0.032; difference in credit's effect −0.049 (p = 0.15) | **Differs: opposite sign** |
+| H2, delinquency | Consumer debt-service ratio | Pre-registered | Threshold 6.79, bootstrap p = 0.13; difference in credit's effect −0.041 (p = 0.10) | Same |
+| H2, delinquency | Total instead of revolving credit | Pre-registered | Threshold 15.03, bootstrap p = 0.42; difference in credit's effect 0.077 (p = 0.26) | Same |
+| H2, delinquency | 2 lags of the outcome | Pre-registered | Threshold 15.03, bootstrap p = 0.47; difference in credit's effect 0.029 (p = 0.55) | Same |
+| H2, delinquency | 6 lags of the outcome | Pre-registered | Threshold 12.94, bootstrap p = 0.030; difference in credit's effect 0.080 (p = 0.012) | **Differs: expected sign** |
+| H2, delinquency | Before 2015 only | Pre-registered | Threshold 15.25, bootstrap p = 0.059; difference in credit's effect −0.050 (p = 0.15) | **Differs: opposite sign** |
+| H2, delinquency | From 2015 only | Pre-registered | Threshold 11.11, bootstrap p = 0.034; difference in credit's effect −0.032 (p = 0.022) | **Differs: opposite sign** |
+| H2, delinquency | 30+ days late instead of 90+ | Pre-registered | Threshold 15.04, bootstrap p = 0.024; difference in credit's effect 0.087 (p = 0.016) | **Differs: expected sign** |
+| H2, delinquency | Split at the median burden | Pre-registered | Difference in credit's effect 0.021 (p = 0.34) | Same |
+| H2, spending | Detrended burden | Pre-registered | Threshold 0.89, bootstrap p = 0.069; difference in credit's effect 0.325 (p = 0.015) | **Differs: opposite sign** |
+| H2, spending | Without 2007Q4–2012Q4 | Pre-registered | Difference in credit's effect −0.126 (p = 0.23) | Same |
+| H2, spending | 10% trimming | Pre-registered | Threshold 10.57, bootstrap p = 0.45; difference in credit's effect −0.616 (p = 0.18) | Same |
+| H2, spending | 20% trimming | Pre-registered | Threshold 13.58, bootstrap p = 0.41; difference in credit's effect −0.162 (p = 0.038) | Same |
+| H2, spending | Detrended burden, burn-in 8 | Amendment | Threshold 0.89, bootstrap p = 0.061; difference in credit's effect 0.323 (p = 0.016) | **Differs: opposite sign** |
+| H2, spending | Detrended burden, burn-in 16 | Amendment | Threshold 0.89, bootstrap p = 0.094; difference in credit's effect 0.335 (p = 0.022) | **Differs: opposite sign** |
+| H2, spending | Without the pandemic quarters | Pre-registered | Threshold 11.65, bootstrap p = 0.42; difference in credit's effect 0.099 (p = 0.18) | Same |
+| H2, spending | Sample ends in 2019 | Pre-registered | Threshold 13.58, bootstrap p = 0.48; difference in credit's effect −0.154 (p = 0.002) | Same |
+| H2, spending | Consumer debt-service ratio | Pre-registered | Threshold 6.01, bootstrap p = 0.51; difference in credit's effect −0.162 (p = 0.038) | Same |
+| H2, spending | Total instead of revolving credit | Pre-registered | Threshold 11.65, bootstrap p = 0.36; difference in credit's effect −0.131 (p = 0.28) | Same |
+| H2, spending | 2 lags of the outcome | Pre-registered | Threshold 13.58, bootstrap p = 0.55; difference in credit's effect −0.158 (p = 0.039) | Same |
+| H2, spending | 6 lags of the outcome | Pre-registered | Threshold 11.65, bootstrap p = 0.007; difference in credit's effect 0.065 (p = 0.33) | **Differs: opposite sign** |
+| H2, spending | Before 2015 only | Pre-registered | Threshold 13.58, bootstrap p = 0.38; difference in credit's effect −0.176 (p = 0.011) | Same |
+| H2, spending | From 2015 only | Pre-registered | Threshold 11.23, bootstrap p = 0.15; difference in credit's effect 0.536 (p = 0.003) | Same |
+| H2, spending | Durables spending | Pre-registered | Threshold 14.07, bootstrap p = 0.26; difference in credit's effect −0.295 (p = 0.59) | Same |
+| H2, spending | Split at the median burden | Pre-registered | Difference in credit's effect −0.115 (p = 0.27) | Same |
+| H2b, delinquency | National data, debt-service ratio | Pre-registered | Interaction at Q4 0.101 (p < 0.001) | Same |
+| H2b, spending | National data, debt-service ratio | Pre-registered | Interaction at Q4 0.238 (p = 0.001) | Same |
+| H2b, delinquency | National data, detrended ratio | Pre-registered | Interaction at Q4 −0.067 (p = 0.21) | **Differs: does not hold** |
+| H2b, spending | National data, detrended ratio | Pre-registered | Interaction at Q4 0.169 (p = 0.22) | Same |
+| H2b, delinquency | Without 2007–2012 | Post-hoc | Interaction 0.058 (p = 0.006) | Same |
+| H2b, delinquency | Without CA, NV, AZ, FL | Post-hoc | Interaction 0.060 (p < 0.001) | Same |
+| H2b, delinquency | Without HI, UT | Post-hoc | Interaction 0.097 (p < 0.001) | Same |
+| H2b, delinquency | Next year's delinquency | Post-hoc | Interaction 0.215 (p < 0.001) | Same |
+| H2b, delinquency | Controlling for house price growth | Post-hoc | Interaction 0.080 (p < 0.001) | Same |
+| H2b, delinquency | House price growth and its interaction with credit | Post-hoc | Interaction 0.082 (p < 0.001) | Same |
+| H3 | Levels instead of first differences | Pre-registered | Leading groups: 30–39 (−). No second common pattern | **0 of 3 main leads kept with the same sign** |
+| H3 | Loan types instead of borrower groups | Pre-registered | No type leads (smallest p = 0.17) | Same |
+| H3b | Lowest vs highest income, in percent | Post-hoc | 0.85 vs 1.04, difference −0.19 (p = 0.16) | **Differs: no significant gap** |
+| H3b | Ages 18–29 vs 60–69, in percent | Post-hoc | 0.57 vs 0.77, difference −0.20 (p = 0.23) | **Differs: no significant gap** |
+| H3b | Ages 18–29 vs 60–69, in points | Amendment | 0.72 vs 0.55, difference 0.17 (p = 0.34) | **Differs: no significant gap** |
+
+</details>
+
+"Same" and "Differs" are assigned by fixed rules in `src/models/robustness.py`. For H1, "Differs" means any quarter's 95% band excludes zero in either model; Q4 is the cumulative response after four quarters. For H2, it means a threshold with bootstrap p ≤ 0.10. Pre-registered checks were named in the frozen spec; the details of those run last were fixed in the amendment of 2026-12-28, before they were run. Local projections are read only where at least 10 degrees of freedom remain. The debt recursion planned as an H2 cross-check was not run, because it needs the threshold that H2 did not find.
+
+Tables: `outputs/tables/robustness*.csv`.
+
 ## Reproduce
 
 Requires Python 3.11+ and a free [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html).
@@ -125,6 +210,7 @@ python -m src.clean.states
 python -m src.models.h2b                # national interaction, state panel, post-hoc checks
 make h3                                 # lead tests and parallel analysis by group
 python -m src.models.h3 --h3b           # size test by income and age, with the post-hoc percent check
+make robustness                         # remaining checks and the combined table (run last)
 ```
 
 Run `make help` to list every target. Downloads are tied to the date in `data/raw/MANIFEST.json`; FRED and the NY Fed revise past data, so a later download can move the numbers slightly.
