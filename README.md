@@ -1,6 +1,6 @@
 # Credit, Spending, and the Debt-Burden Threshold
 
-> **Status:** in progress. H1 and H2 are complete; H3, the borrower groups, is next.
+> **Status:** in progress. All hypotheses (H1–H3) are tested; the robustness table, final figures and research note are next.
 
 ## Question
 
@@ -17,9 +17,10 @@ Credit growth raises real spending in the short run, but the effect weakens and 
 | H1 | Credit growth raises real spending in the short run, and the effect fades over a measurable horizon | Local projections and a VAR, with a supply instrument | **Refuted on aggregate data** |
 | H2 | Past a debt-service threshold, extra credit yields diminishing returns on spending and rising delinquency | Threshold regression on the national debt-service ratio | **Refuted:** no threshold separable from the 2008 crisis |
 | H2b | Credit's effect worsens as households get more indebted (added after H2) | State panel: 50 states and DC, 2004–2025, compared within each year | **Supported for delinquency, not for spending** |
-| H3 | Borrower groups cross the threshold at different times, so aggregates understate fragility | Lead-lag tests and parallel analysis by age and neighborhood income | Not yet run |
+| H3 | Stress builds in some borrower groups before others, so aggregates understate fragility (reworded after H2 found no threshold) | Lead-lag tests and parallel analysis by age and neighborhood income | **Partially supported by the pre-set rule, weak in substance** |
+| H3b | Delinquency moves more in some groups than others for the same common movement (added after H3) | Lowest- versus highest-income zip codes, compared with the middle | **Supported in percentage points, not in percent terms** |
 
-The tests, kill conditions and robustness checks were fixed in [`spec/main_spec.yaml`](spec/main_spec.yaml) and tagged `spec-frozen` before any hypothesis was estimated. Every later change is logged there as a dated amendment, written before the analysis it adds was run.
+The tests, kill conditions and robustness checks were fixed in [`spec/main_spec.yaml`](spec/main_spec.yaml) and tagged `spec-frozen` before any hypothesis was estimated. Every later change is logged there as a dated amendment that says whether it was written before the analysis was run. Checks added after seeing a result are labelled post-hoc and cannot change a verdict.
 
 ## Findings
 
@@ -79,9 +80,32 @@ These are associations: credit growth is not instrumented. The threshold mixes t
 
 Tables: `outputs/tables/h2_*.csv`, `outputs/tables/h2b_*.csv`.
 
-### H3
+### H3: borrower groups mostly move together
 
-*To be added.*
+H3 assesses whether credit card delinquency rises in some age or income groups before others. By the pre-set rule, it is partially supported, but the evidence is weak. Three of ten groups pass the lead test, and the three aren't convincing. The larger pattern is that groups move together. One common pattern accounts for 66% of the variation across age groups and 95% across income groups, and nothing beyond it exceeds noise. 
+
+| Groups passing the lead test (Holm-adjusted p ≤ 0.05) | p, main test (first differences) | p, robustness (levels) | Why it is weak |
+| --- | --- | --- | --- |
+| Ages 30–39 | 0.007 | 0.013 | The direction flips in levels |
+| Income quartile 3 | 0.036 | 0.073 | Not significant in levels |
+| Income quartile 4 (highest) | < 0.001 | 1.00 | Wrong sign: its increases are followed by decreases elsewhere |
+
+The rule did not require a lead to be positive, which it should have. The verdict stands as the rule gives it, but the quartile 4 result is not evidence of an early warning. Auto loans, credit cards, mortgages and home equity lines were tested the same way as a secondary check, and none leads the others.
+
+### H3b: the income gap widens in points, not in percent
+
+H3b looks at the size of changes in delinquency instead of timing. When card delinquency in middle-income zip codes rises by one percentage point, it rises by about 1.28 points in the lowest-income quarter of zip codes and 0.66 in the highest. The gap widens when delinquency rises everywhere, and the average understates the rise in low-income areas. A check run afterwards shows that this reflects a higher starting point: average delinquency is 7.9% in the lowest-income areas and 3.4% in the highest. Percentage-wise, the difference between them is not significant. Low-income areas carry more delinquency at all times, but there is no evidence that they are more sensitive in proportion. 
+
+| Response to the same movement in the reference groups | Lower-income or younger | Higher-income or older | Difference | p |
+| --- | --- | --- | --- | --- |
+| Lowest vs highest income quartile, points (main) | 1.28 | 0.66 | 0.62 | < 0.001 |
+| Lowest vs highest income quartile, percent (post-hoc) | 0.85 | 1.04 | −0.19 | 0.16 |
+| Ages 18–29 vs 60–69, points | 0.72 | 0.55 | 0.17 | 0.34 |
+| Ages 18–29 vs 60–69, percent (post-hoc) | 0.57 | 0.77 | −0.20 | 0.23 |
+
+The reference groups are income quartiles 2 and 3, and ages 30–59. The H3b rule was written before the test was run but committed to this repository afterwards, so the commit history cannot confirm the order.
+
+Tables: `outputs/tables/h3_*.csv`, `outputs/tables/h3b_*.csv`.
 
 ## Reproduce
 
@@ -99,6 +123,8 @@ make h2                                 # national threshold test
 python -m src.fetch --source states     # state data for H2b (also part of make data)
 python -m src.clean.states
 python -m src.models.h2b                # national interaction, state panel, post-hoc checks
+make h3                                 # lead tests and parallel analysis by group
+python -m src.models.h3 --h3b           # size test by income and age, with the post-hoc percent check
 ```
 
 Run `make help` to list every target. Downloads are tied to the date in `data/raw/MANIFEST.json`; FRED and the NY Fed revise past data, so a later download can move the numbers slightly.
@@ -114,7 +140,7 @@ Run `make help` to list every target. Downloads are tied to the date in `data/ra
 ├── src/
 │   ├── fetch/            # FRED, NY Fed quarterly report, NY Fed income file
 │   ├── clean/            # quarterly aggregation, deflating, NY Fed tables, data checks
-│   ├── models/           # diagnostics, local projections, VAR, IV (later: threshold, factors)
+│   ├── models/           # diagnostics, local projections, VAR, IV, threshold, state panel, group tests
 │   └── figures/
 ├── docs/DATA_NOTES.md    # every cleaning choice and known data limit
 ├── tests/                # unit tests on simulated data with known answers, and data checks
@@ -129,6 +155,8 @@ FRED (BEA, Federal Reserve Board, BLS series), the New York Fed's *Quarterly Rep
 ## Limits
 
 There is no public quarterly spending data by age or income group, so H1 and H2 are aggregate, and H3 tests group delinquency rather than group spending. The debt-service ratio starts in 2005, so the financial crisis dominates the H2 sample. State data are annual and come as debt-to-income rather than debt service; H2b uses them to compare states within each year.
+
+The group results cover credit cards only, because no usable public series tracks auto loan delinquency by income. Income data start in 2016, so they span 43 quarters and roughly one credit cycle, including the pandemic. They describe zip codes, not households. All the New York Fed delinquency flows are four-quarter moving sums, which blurs timing and makes short leads hard to detect.
 
 ## Future work
 
