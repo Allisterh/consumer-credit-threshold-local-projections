@@ -90,7 +90,7 @@ The output is `data/processed/analysis_quarterly.csv` (one row per quarter) and
 - **Credit card rate.** `TERMCBCCALLNS` is labelled monthly but observed only in February, May, August
   and November (one per quarter), so each quarter takes its single observation.
 - **Durables spending** starts in 2007; that robustness check has a shorter sample than the main one.
-- **The debt burden tracks time.** The household debt-service ratio fell from 15.9 percent (2007Q4) to
+- **The debt burden tracks time.** The household debt-service ratio fell from 15.8 percent (2007Q4) to
   about 12 percent by 2012 and has stayed between roughly 10.5 and 12.2 percent since, apart from the
   pandemic dip. Split into terciles, the high-burden quarters are all in 2006-2012 and the low-burden
   quarters all in 2015-2026, so a threshold in the burden level cannot be told apart from the
